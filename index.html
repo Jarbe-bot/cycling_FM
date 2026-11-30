@@ -1125,7 +1125,21 @@
                 nation_esp: { title: "La Armada", desc: "Win the Continental Cup with 4+ Spaniards on the pitch", icon: "🐂", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'Spain') >= 4 },
                 nation_aus: { title: "Down Under", desc: "Win the Continental Cup with 3+ Australians on the pitch", icon: "🦘", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'Australia') >= 3 },
                 nation_col: { title: "Escarabajos", desc: "Win the Continental Cup with 3+ Colombians on the pitch", icon: "🪲", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'Colombia') >= 3 },
-                nation_nor: { title: "Vikings", desc: "Win the Continental Cup with 4+ Scandinavians on the pitch", icon: "🛶", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => ['Norway', 'Denmark', 'Sweden'].includes(p.nat)) >= 4 }
+                nation_nor: { title: "Vikings", desc: "Win the Continental Cup with 4+ Scandinavians on the pitch", icon: "🛶", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => ['Norway', 'Denmark', 'Sweden'].includes(p.nat)) >= 4 },
+                nation_ger: { title: "Die Mannschaft", desc: "Win the Continental Cup with 4+ Germans on the pitch", icon: "🦅", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'Germany') >= 4 },
+                nation_usa: { title: "Stars and Stripes", desc: "Win the Continental Cup with 3+ Americans on the pitch", icon: "🗽", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'United States') >= 3 },
+                nation_sui: { title: "Swiss Precision", desc: "Win the Continental Cup with 3+ Swiss riders on the pitch", icon: "⌚", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'Switzerland') >= 3 },
+                nation_slo: { title: "Slovenian Wonder", desc: "Win the Continental Cup with 3+ Slovenians on the pitch", icon: "🐉", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'Slovenia') >= 3 },
+                nation_irl: { title: "Saint Patrick", desc: "Win the Continental Cup with 3+ Irish riders on the pitch", icon: "☘️", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'Ireland') >= 3 },
+                nation_nzl: { title: "Kiwi Power", desc: "Win the Continental Cup with 3+ New Zealanders on the pitch", icon: "🥝", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => p.nat === 'New Zealand') >= 3 },
+                region_benelux: { title: "BeNeLux", desc: "Win the Continental Cup with 7+ riders from Belgium, the Netherlands and Luxembourg on the pitch", icon: "🧇", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => ['Belgium', 'Netherlands', 'Luxembourg'].includes(p.nat)) >= 7 },
+                region_central: { title: "Mitteleuropa", desc: "Win the Continental Cup with 4+ riders from Austria, Czechia, Slovakia, Poland, Hungary, Slovenia and Croatia on the pitch", icon: "🏰", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => ['Austria', 'Czech Republic', 'Slovakia', 'Poland', 'Hungary', 'Slovenia', 'Croatia'].includes(p.nat)) >= 4 },
+                region_latin: { title: "Latin Vibes", desc: "Win the Continental Cup with 4+ Latin Americans on the pitch", icon: "💃", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => LATIN_NATS.includes(p.nat)) >= 4 },
+                region_africa: { title: "I Blessed the Rains", desc: "Win the Continental Cup with 2+ African riders on the pitch", icon: "🌧️", category: "regional", condition: (t) => t === 'win_cup' && countOnPitch(p => AFRICAN_NATS.includes(p.nat)) >= 2 },
+                united_nations: { title: "United Nations", desc: "Win the league with 11 different nationalities on the pitch", icon: "🌐", category: "regional", condition: (t) => t === 'end_season' && finalPosCheck() === 1 && countOnPitch(() => true) >= 11 && maxSameOnPitch(p => p.nat) === 1 },
+                around_world: { title: "Around the World", desc: "Field riders from 5 continents at the same time", icon: "🗺️", category: "regional", condition: (t) => (t === 'draft' || t === 'end_season') && new Set(Object.values(userTeam).filter(Boolean).map(p => continentOf(p.nat))).size >= 5 },
+                national_team: { title: "National Team", desc: "Field 11 riders from the same country", icon: "🎽", category: "regional", condition: (t) => (t === 'draft' || t === 'end_season') && maxSameOnPitch(p => p.nat) >= 11 },
+                one_of_a_kind: { title: "One of a Kind", desc: "Win the league with a rider who is the only one from his country in the game", icon: "🦄", category: "regional", condition: (t) => t === 'end_season' && finalPosCheck() === 1 && Object.values(userTeam).some(p => p && natTotal(p.nat) === 1) }
             },
             unlocked: [],
             init: function() {
@@ -1249,6 +1263,13 @@
         }
 
         // Hulpfuncties voor de wielerachievements
+        // Landen-achievements: continenten (alles wat hier niet staat is Europa) en het aantal renners per land in het hele spel
+        const LATIN_NATS = ['Colombia', 'Ecuador', 'Venezuela', 'Mexico'];
+        const AFRICAN_NATS = ['Eritrea', 'South Africa'];
+        const CONTINENT_OF = { 'United States': 'am', 'Canada': 'am', 'Colombia': 'am', 'Ecuador': 'am', 'Venezuela': 'am', 'Mexico': 'am', 'Eritrea': 'af', 'South Africa': 'af', 'Kazakhstan': 'as', 'China': 'as', 'Australia': 'oc', 'New Zealand': 'oc' };
+        function continentOf(nat) { return CONTINENT_OF[nat] || 'eu'; }
+        let _natTotal = null;
+        function natTotal(nat) { if (!_natTotal) { _natTotal = {}; RIDERS.forEach(r => { _natTotal[r.nat] = (_natTotal[r.nat] || 0) + 1; }); } return _natTotal[nat] || 0; }
         function countOnPitch(fn) { return Object.values(userTeam).filter(p => p && fn(p)).length; }
         function maxSameOnPitch(keyFn) {
             const c = {};
@@ -1826,7 +1847,7 @@ const AudioManager = {
             if (typeof gameOptions.tipsOn !== 'boolean') gameOptions.tipsOn = true; if (!Array.isArray(gameOptions.tipsSeen)) gameOptions.tipsSeen = [];
         }
         // ---------- Versie, update-melding en back-up ----------
-        const APP_VERSION = '2026.11.27.6';   // bij elke nieuwe versie ophogen: het spel vergelijkt dit met de versie online
+        const APP_VERSION = '2026.11.30.1';   // bij elke nieuwe versie ophogen: het spel vergelijkt dit met de versie online
         let _newVersion = null;
         function checkForUpdate() {
             if (!/^https?:/.test(location.protocol)) return;
