@@ -171,7 +171,7 @@
             </details>
             <details id="htp-board" class="htp-sec bg-slate-900/60 border border-slate-700 rounded-xl">
                 <summary class="cursor-pointer select-none px-4 py-3 font-black text-white uppercase tracking-wider text-sm md:text-base flex items-center justify-between">The board<span class="htp-chev text-slate-400 text-xs">&#9660;</span></summary>
-                <div class="px-4 pb-4 text-xs md:text-sm text-slate-300 leading-relaxed space-y-2"><p>Every season the board sets a target, based on your recent finishes and your squad&#39;s strength (tap <strong class="text-white">ODDS</strong> to compare). It judges two things: <strong class="text-white">where you finish</strong>, and <strong class="text-white">whether you improved the squad in the right places</strong>. A bad season hurts more than a good one helps.</p><p>The meter runs from Ecstatic to Furious. <strong class="text-red-400">Furious is your last chance.</strong> From season 2, finishing last or losing the relegation play-off gets you sacked straight away.</p></div>
+                <div class="px-4 pb-4 text-xs md:text-sm text-slate-300 leading-relaxed space-y-2"><p>Every season the board sets a target based on your squad&#39;s strength: where you rank on paper at kick-off (tap <strong class="text-white">ODDS</strong> to compare). It judges two things: <strong class="text-white">where you finish</strong>, and <strong class="text-white">whether you improved the squad in the right places</strong>. A bad season hurts more than a good one helps.</p><p>The meter runs from Ecstatic to Furious. <strong class="text-red-400">Furious is your last chance.</strong> From season 2, finishing last or losing the relegation play-off gets you sacked straight away.</p></div>
             </details>
             <details id="htp-league" class="htp-sec bg-slate-900/60 border border-slate-700 rounded-xl">
                 <summary class="cursor-pointer select-none px-4 py-3 font-black text-white uppercase tracking-wider text-sm md:text-base flex items-center justify-between">League &amp; Continental Cup<span class="htp-chev text-slate-400 text-xs">&#9660;</span></summary>
@@ -1847,7 +1847,7 @@ const AudioManager = {
             if (typeof gameOptions.tipsOn !== 'boolean') gameOptions.tipsOn = true; if (!Array.isArray(gameOptions.tipsSeen)) gameOptions.tipsSeen = [];
         }
         // ---------- Versie, update-melding en back-up ----------
-        const APP_VERSION = '2026.12.02.1';   // bij elke nieuwe versie ophogen: het spel vergelijkt dit met de versie online
+        const APP_VERSION = '2026.12.04.1';   // bij elke nieuwe versie ophogen: het spel vergelijkt dit met de versie online
         let _newVersion = null;
         function checkForUpdate() {
             if (!/^https?:/.test(location.protocol)) return;
@@ -2957,7 +2957,9 @@ function computeBoardExpectation(s) {
     // die moet opnieuw meestrijden om de titel (2e plaats), ook als hij niet de favoriet is.
     // Verrassende kampioen (pas de 3de sterkste of zwakker): het bestuur vraagt één plaats beter dan je sterkte, geen titelstrijd
     const underdogChamp = champion && rank !== null && rank >= 3;
-    if (rank !== null) E = underdogChamp ? Math.max(E, rank - 1) : (champion ? Math.max(E, Math.min(rank, 2)) : Math.max(E, rank));
+    // Het doel volgt je plaats op papier: slechte resultaten verlagen de lat niet (een bestuur zakt niet mee met een club die niet groeit).
+    // De vorige eindplaatsen tellen alleen nog voor een kampioen die ook de sterkste is: twee sterke jaren = titel verdedigen, anders meestrijden.
+    if (rank !== null) E = underdogChamp ? Math.max(2, rank - 1) : (champion ? Math.min(2, Math.max(E, Math.min(rank, 2))) : Math.max(BALANCE.EXPECT_MIN_NON_CHAMPION, rank));
     if (E === 1 && rank !== null && rank !== 1) E = 2;                   // kampioen, maar niet de sterkste club: meestrijden
     // Bodem: het bestuur verwacht minstens de 8ste plaats (geen play-off). Alleen de zwakste ploeg volgens de odds mag 9de worden (play-off overleven).
     const nClubs = LEAGUE_CPU + 1;
